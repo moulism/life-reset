@@ -28,7 +28,16 @@ export function balance(accId, until = null) {
 export const totalBalance = (until = null) => sum(accounts().filter(a => !a.hidden), a => balance(a.id, until));
 
 // pohyby pro statistiky (převody mezi vlastními účty nejsou příjem ani výdaj)
-export const monthTx = m => db.all('tx').filter(t => (t.date || '').startsWith(m) && t.type !== 'transfer');
+// pohyby měsíce jen z existujících (neskrytých) účtů a jen od jejich počátečního zůstatku – stejně jako zůstatky
+export const monthTx = m => {
+  const A = accounts().filter(a => !a.hidden);
+  return db.all('tx').filter(t => {
+    if (!(t.date || '').startsWith(m) || t.type === 'transfer') return false;
+    if (!A.length) return true;
+    const a = A.find(x => x.id === t.account);
+    return !!a && t.date >= (a.startDate || '0000');
+  });
+};
 export const incOf = list => sum(list.filter(t => t.type === 'in'), t => t.amount);
 export const outOf = list => sum(list.filter(t => t.type === 'out' || !t.type), t => t.amount);
 

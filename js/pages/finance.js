@@ -275,9 +275,10 @@ function editAccount(a = {}, after) {
       after();
     },
     onDelete: a.id ? () => {
-      const n = db.filter('tx', t => t.account === a.id || t.toAccount === a.id).length;
+      const list = db.filter('tx', t => t.account === a.id || t.toAccount === a.id);
+      list.forEach(t => db.del(t.id));
       db.del(a.id);
-      if (n) toast(`${n} pohybů zůstává, jen bez účtu`, 'long');
+      if (list.length) toast(`Smazáno i ${list.length} pohybů tohoto účtu`, 'long');
       after();
     } : null,
     extra: '<p class="small muted">Zůstatek = počáteční částka + všechny příjmy − výdaje od toho dne. Když nesedí, oprav tu počáteční částku.</p>',

@@ -159,7 +159,7 @@ function convo(root, id, go) {
       prev = m;
       return out + `<div class="msg ${m.mine ? 'me' : ''} ${first ? 'first' : ''}" style="--c:${esc(m.color || '#4FD8FF')}">
         ${isGroup && !m.mine && first ? `<small class="msg-from">${esc(m.name)}</small>` : ''}
-        <div class="bubble">${linkify(m.body)}<time>${hm(new Date(m.created_at))}</time></div></div>`;
+        <div class="bubble ${m.bubble ? 'bb-' + esc(String(m.bubble).replace('bubble:', '')) : ''}">${linkify(m.body)}<time>${hm(new Date(m.created_at))}</time></div></div>`;
     }).join('') : '<p class="muted center small">Zatím žádné zprávy. Napiš první!</p>';
   };
   const pull = async (first = false) => {

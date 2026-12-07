@@ -5,6 +5,8 @@ import { stats, weekXP, weekAvgScore, unlocked, award } from './game.js';
 import { has } from './mods.js';
 import { sync, supa } from './sync.js';
 import { CLEAN_ACCENTS } from './data/defaults.js';
+import { weekCounters, monthXP, monthOf, prevMonth, league } from './xpx.js';
+import { myEq } from './coins.js';
 
 export const mondayOfD = d => addDays(d, -((weekday(d) + 6) % 7));
 export const myCode = () => getMeta('friendCode') || '';
@@ -19,7 +21,10 @@ export function myStats() {
   return {
     level: s.level, xp: s.xp, rank: s.rank, title: s.title, streak: s.streak, best: s.best,
     score: s.today.score, day: t, week: mon, weekXP: s.weekXP, weekAvg: weekAvgScore(t),
-    prevWeek: { week: addDays(mon, -7), xp: weekXP(addDays(mon, -1)) },
+    prevWeek: { week: addDays(mon, -7), xp: weekXP(addDays(mon, -1)), wk: weekCounters(addDays(mon, -7)) },
+    wk: weekCounters(mon),
+    month: monthOf(t), monthXP: monthXP(monthOf(t)), prevMonth: { month: prevMonth(monthOf(t)), xp: monthXP(prevMonth(monthOf(t))) },
+    league: league(t).tier, eq: myEq(), customTitle: p.title === 'custom' ? (p.customTitle || '') : '',
     badges: unlocked(s).filter(id => id.startsWith('b-')).length, wins: p.weekWins || 0,
   };
 }

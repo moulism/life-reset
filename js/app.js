@@ -31,9 +31,16 @@ import week from './pages/week.js';
 import friends from './pages/friends.js';
 import welcome from './pages/welcome.js';
 import chat from './pages/chat.js';
+import play from './pages/play.js';
+import store from './pages/store.js';
+import { autoClaims, coinChip } from './coins.js';
+import { league, lastSeason } from './xpx.js';
+import { unlocked } from './game.js';
+import { lastWeekResult, cachedFriends } from './social.js';
+import { today, addDays, mondayOf } from './ui.js';
 import { unreadTotal, startChatPolling } from './chat.js';
 
-const ROUTES = { chat, home, week, friends, calendar, tasks, food, map, diary, hustles, school, archive, gym, finance, books, notes, shop, settings, onboarding, welcome };
+const ROUTES = { chat, play, store, home, week, friends, calendar, tasks, food, map, diary, hustles, school, archive, gym, finance, books, notes, shop, settings, onboarding, welcome };
 // spodní lišta: Dnes, Týden, 2 nejdůležitější zapnuté moduly, Menu
 const TAB_CANDIDATES = [['friends', 'Přátelé', 'star'], ['finance', 'Peníze', 'wallet'], ['tasks', 'Úkoly', 'tasks'], ['calendar', 'Kalendář', 'calendar'], ['notes', 'Poznámky', 'note'], ['gym', 'Trénink', 'gym'], ['food', 'Jídlo', 'food'], ['shop', 'Nákupy', 'cart']];
 function tabs() {
@@ -109,10 +116,22 @@ function renderTop(mod, name, args) {
   top.innerHTML = `
     ${back ? `<a class="icon-btn back" href="${back}" aria-label="Zpět">${icon('left')}</a>` : `<a class="logo" href="#/home" aria-label="Domů"><span>LR</span></a>`}
     <h1 class="top-title">${esc(name === 'home' ? 'Life Reset' : title)}</h1>
+    ${has('game') ? coinChip() : ''}
     ${has('game') ? `<a class="lvl-chip" href="#/map" title="Level ${s.level} · ${esc(s.rank)}"><b>${s.level}</b><span>${s.streak}${icon('flame', 13)}</span></a>` : ''}
     ${has('friends') ? chatBtn() : ''}
     ${syncDot()}`;
 }
+
+// coiny: týdenní výplata, levely, série, odznaky, liga, sezóna
+async function coinTick() {
+  try {
+    if (!profile() || !has('game') || !currentUid()) return;
+    const s = stats(); const t = today();
+    const r = has('friends') ? lastWeekResult(cachedFriends()) : null;
+    await autoClaims({ s, lastMon: addDays(mondayOf(t), -7), wonLastWeek: !!(r && r.winner && r.winner.me), unlockedBadges: unlocked(s).filter(id => id.startsWith('b-')), league: league(t), season: lastSeason(cachedFriends(), t) });
+  } catch (e) { console.warn('coins', e); }
+}
+setInterval(() => { if (document.visibilityState === 'visible') coinTick(); }, 30 * 60e3);
 
 function chatBtn() {
   const n = unreadTotal();
@@ -120,7 +139,7 @@ function chatBtn() {
 }
 
 // boční menu na počítači – všechny zapnuté sekce
-const NAV = [['home', 'Dnes', 'home'], ['week', 'Týden', 'clock'], ['chat', 'Chat', 'chat', 'friends'], ['friends', 'Přátelé', 'star'], ['calendar', 'Kalendář', 'calendar'], ['tasks', 'Úkoly', 'tasks'],
+const NAV = [['home', 'Dnes', 'home'], ['week', 'Týden', 'clock'], ['chat', 'Chat', 'chat', 'friends'], ['friends', 'Přátelé', 'star'], ['play', 'Aréna', 'sword', 'game'], ['store', 'Shop', 'cart', 'game'], ['calendar', 'Kalendář', 'calendar'], ['tasks', 'Úkoly', 'tasks'],
   ['finance', 'Finance', 'wallet'], ['gym', 'Trénink', 'gym'], ['food', 'Jídlo', 'food'], ['notes', 'Poznámky', 'note'], ['school', 'Škola', 'school'], ['hustles', 'Projekty', 'briefcase'],
   ['diary', 'Deník', 'diary'], ['shop', 'Nákupy', 'cart'], ['books', 'Knihy', 'book'], ['archive', 'Archiv', 'folder']];
 
@@ -158,7 +177,7 @@ function boot() {
     render();
     setTimeout(() => bootEl.remove(), 600);
     setTimeout(() => { if (profile()) checkUnlocks(); }, 900);
-    setTimeout(() => { try { if (profile() && has('finance')) postDueRecurring(); } catch (e) { console.warn(e); } syncPushQueue(true); if (profile() && has('game')) earlyBird(); if (profile() && has('friends')) { syncSocial().then(() => loadFriends()).catch(() => {}); startChatPolling(); } }, 3000);
+    setTimeout(() => { try { if (profile() && has('finance')) postDueRecurring(); } catch (e) { console.warn(e); } syncPushQueue(true); if (profile() && has('game')) earlyBird(); if (profile() && has('friends')) { syncSocial().then(() => loadFriends()).catch(() => {}).then(coinTick); startChatPolling(); } else coinTick(); }, 3000);
   };
   bootEl.addEventListener('click', finish);
   const quick = reduce || !p || p.style === 'clean';
@@ -181,6 +200,7 @@ window.addEventListener('lr:remote', () => {
   scheduleReminders();
 });
 window.addEventListener('lr:events', scheduleReminders);
+window.addEventListener('lr:wallet', () => { if (!sheetOpen() && ROUTES[current.name] && !NO_CHROME.includes(current.name)) renderTop(ROUTES[current.name], current.name, current.args); });
 window.addEventListener('lr:chats', () => { if (!sheetOpen() && ROUTES[current.name] && !NO_CHROME.includes(current.name)) { renderTop(ROUTES[current.name], current.name, current.args); renderTabs(current.name); } });
 window.addEventListener('lr:quota', () => import('./ui.js').then(u => u.toast('Úložiště v zařízení je plné – zapni synchronizaci a velké soubory nahrávej do cloudu.', 'warn long')));
 

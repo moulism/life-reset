@@ -6,10 +6,13 @@ import { planFor } from '../data/mealplan.js';
 import { has } from '../mods.js';
 import { cachedFriends } from '../social.js';
 import { cachedChats } from '../chat.js';
+import { owns, coins } from '../coins.js';
 import { weekStats, hrs } from '../week-core.js';
 
 const SECTIONS = [
   { k: 'friends', name: 'Přátelé & soutěž', ic: 'star', c: '#FF9F43', info: () => { const n = cachedFriends().filter(f => f.status === 'accepted').length; return n ? `${n} přátel · žebříček týdne` : 'Přidej kamarády a soutěžte'; } },
+  { k: 'play', mod: 'game', name: 'Aréna', ic: 'target', c: '#E0B65A', info: () => `${coins()} coinů · hry, výzvy, boss` },
+  { k: 'store', mod: 'game', name: 'Shop', ic: 'cart', c: '#FFD166', info: () => `${coins()} coinů k utracení` },
   { k: 'chat', mod: 'friends', name: 'Chat', ic: 'chat', c: '#4FD8FF', info: () => { const c = cachedChats(); const n = c.reduce((a, x) => a + (x.unread || 0), 0); return n ? `${n} nepřečtených` : `${c.length} konverzací`; } },
   { k: 'week', name: 'Týden & hodiny', ic: 'clock', c: '#4FD8FF', info: () => { const w = weekStats(); return `${hrs(sum(w, a => a.done))} z ${hrs(sum(w, a => a.target))} tento týden`; } },
   { k: 'calendar', name: 'Kalendář', ic: 'calendar', c: '#4FD8FF', info: () => `${db.all('events').length} událostí` },
@@ -86,6 +89,7 @@ export default {
       <section class="panel">
         <div class="panel-head"><h3>${icon('star', 18)} Titul</h3><small class="muted">vidí ho i kamarádi</small></div>
         <div class="chips">${titles.map(t => { const ok = un.includes(t.id); const on = (p.title || '') === t.id; return `<button class="chip ${on ? 'on' : ''} ${ok ? '' : 'locked'}" data-act="title" data-v="${t.id}" data-why="${esc(t.desc)}">${ok ? '' : icon('lock', 12)}${esc(t.name)}</button>`; }).join('')}</div>
+        ${owns('title:custom') ? `<div class="nudge-form"><input id="ctIn" maxlength="24" placeholder="Vlastní titul…" value="${esc(p.customTitle || '')}"><button class="btn sm ${p.title === 'custom' ? 'primary' : ''}" data-act="ctitle">Nastavit</button></div>` : '<p class="small muted"><a class="link" href="#/store">Vlastní titul si můžeš koupit v shopu.</a></p>'}
         <p class="small muted">Bez titulu se ukazuje hodnost podle levelu. Klikni na aktivní titul pro zrušení.</p>
       </section>
 
@@ -121,6 +125,7 @@ export default {
         <p class="small muted">Během dne se počítá jen to, co už mělo proběhnout: blok až po svém konci, odpolední návyky od 12:00, večerní návyky a deník od 20:00. Co nemáš (žádné úkoly na dnes, nezapisuješ jídlo), se nepočítá vůbec. Den končí ve 4:00 ráno, takže večerní věci odškrtnuté po půlnoci patří ještě ke včerejšku. Když den vynecháš, automaticky ho pokryje štít série.</p>
       </section>` : ''}`;
     root.onclick = e => {
+      if (e.target.closest('[data-act="ctitle"]')) { const v = root.querySelector('#ctIn').value.trim(); setProfile(v ? { title: 'custom', customTitle: v } : { title: '' }); toast(v ? 'Titul nastaven' : 'Titul zrušen'); refresh(); return; }
       const b = e.target.closest('[data-act="theme"], [data-act="title"]');
       if (!b) return;
       if (b.classList.contains('locked')) { toast(`Zamčeno · ${esc(b.dataset.why || 'odemkneš později')}`); return; }

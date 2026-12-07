@@ -5,6 +5,8 @@ import { stats, weekXP } from '../game.js';
 import { sync } from '../sync.js';
 import { myCode, cachedFriends, loadFriends, syncSocial, addFriend, respond, nudge, inviteUrl, myStats, lastWeekResult, mondayOfD } from '../social.js';
 import { today, addDays } from '../ui.js';
+import { frameClass } from '../coins.js';
+import { LEAGUES } from '../xpx.js';
 
 let tab = 'week';
 let loading = false;
@@ -15,9 +17,10 @@ const BOARDS = [
   ['today', 'Dnes', s => (s.day === today() ? s.score || 0 : 0), v => `${v} / 100`],
   ['streak', 'Série', s => s.streak || 0, v => `${v} ${v === 1 ? 'den' : v < 5 && v ? 'dny' : 'dní'}`],
   ['level', 'Level', s => s.xp || 0, (v, s) => `Lvl ${s.level || 1}`],
+  ['season', 'Sezóna', s => (s.month === today().slice(0, 7) ? s.monthXP || 0 : 0), v => `${num(v)} XP`],
 ];
 const initials = n => (String(n || '?').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2) || '?').toUpperCase();
-const avatar = (name, color) => `<span class="fr-av" style="--c:${esc(color || '#4FD8FF')}">${esc(initials(name))}</span>`;
+const avatar = (name, color, eq) => `<span class="fr-av ${frameClass(eq && eq.frame)}" style="--c:${esc(color || '#4FD8FF')}">${esc(initials(name))}</span>`;
 const fresh = s => s && s.week === mondayOfD(today());
 
 export default {
@@ -67,9 +70,9 @@ export default {
         ${ahead && tab === 'week' ? `<p class="small board-hint">${icon('target', 14)} Na ${esc(ahead.name)} ti chybí <b>${num(ahead.v - rows[myPos].v + 1)} XP</b>. Týden končí v neděli o půlnoci.</p>` : (myPos === 0 && rows.length > 1 ? `<p class="small board-hint gold">${icon('star', 14)} Vedeš! Udrž to.</p>` : '')}
         ${rows.map((r, i) => `<button class="row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-act="friend" data-id="${r.user_id}"`}>
           <b class="fr-pos ${i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : ''}">${i + 1}</b>
-          ${avatar(r.name, r.me ? 'var(--acc)' : r.color)}
+          ${avatar(r.name, r.me ? 'var(--acc)' : r.color, r.stats.eq)}
           <div class="row-main"><p class="row-title">${esc(r.me ? `${r.name} (ty)` : r.name || 'Bez jména')}</p>
-            <p class="row-meta"><span>Lvl ${r.stats.level || 1} · ${esc(r.stats.title || r.stats.rank || '')}</span><span>${r.stats.streak || 0}${icon('flame', 11)}</span>${!r.me && r.updated_at ? `<span>${esc(relDay(String(r.updated_at).slice(0, 10)).toLowerCase())}</span>` : ''}</p></div>
+            <p class="row-meta"><span>Lvl ${r.stats.level || 1} · ${esc(r.stats.customTitle || r.stats.title || r.stats.rank || '')}</span>${r.stats.league != null ? `<span class="lg-chip" style="--c:${LEAGUES[r.stats.league].c}">${esc(LEAGUES[r.stats.league].name)}</span>` : ''}<span>${r.stats.streak || 0}${icon('flame', 11)}</span>${!r.me && r.updated_at ? `<span>${esc(relDay(String(r.updated_at).slice(0, 10)).toLowerCase())}</span>` : ''}</p></div>
           <b class="fr-val">${fmt(r.v, r.stats)}</b>
         </button>`).join('')}
       </section>` : `<section class="panel"><div class="panel-head"><h3>${icon('star', 18)} Soutěž s kamarády</h3></div>
@@ -93,7 +96,7 @@ export default {
           <li><span>Splněný blok rozvrhu</span><b>+10</b></li><li><span>Všechny bloky dne</span><b>+20</b></li>
           <li><span>Skvělý den (skóre 80+)</span><b>+25</b></li><li><span>Perfektní den (100)</span><b>+50</b></li>
           <li><span>Série 3 / 7 / 14 / 30 dní</span><b>+50 až +400</b></li><li><span>Ranní ptáče (před 8:00)</span><b>+10</b></li>
-          <li><span>Trénink</span><b>+40</b></li><li><span>Příprava týdne</span><b>+40</b></li><li><span>Vítěz týdne</span><b>+150</b></li>
+          <li><span>Trénink</span><b>+40</b></li><li><span>Příprava týdne</span><b>+40</b></li><li><span>Vítěz týdne</span><b>+150 XP + 100 coinů</b></li>
         </ul>
       </section>`;
 
@@ -141,7 +144,7 @@ function friendSheet(f, after) {
   const NUDGES = ['Hej, makej! 💪', 'Dneska tě předběhnu.', 'Kde je tvoje série?', 'Jdu do gymu, a ty?'];
   const sh = sheet({
     title: f.name || 'Kamarád',
-    body: `<div class="fr-head">${avatar(f.name, f.color)}<div><b>Lvl ${s.level || 1} · ${esc(s.title || s.rank || '')}</b><small class="muted">${num(s.xp || 0)} XP · ${s.badges || 0} odznaků · ${s.wins || 0}× vítěz týdne</small></div></div>
+    body: `<div class="fr-head">${avatar(f.name, f.color, s.eq)}<div><b>Lvl ${s.level || 1} · ${esc(s.title || s.rank || '')}</b><small class="muted">${num(s.xp || 0)} XP · ${s.badges || 0} odznaků · ${s.wins || 0}× vítěz týdne</small></div></div>
       <div class="cmp head"><span></span><b>Ty</b><b>${esc(f.name || 'On')}</b></div>
       ${cmp('XP tento týden', mine.weekXP, fresh(s) ? s.weekXP || 0 : 0)}
       ${cmp('Skóre dnes', mine.score, s.day === today() ? s.score || 0 : 0)}

@@ -3,11 +3,13 @@ import { db, profile, setProfile } from './store.js';
 import { today, addDays, weekday, sum, toast, icon, esc, dayMins, DAY_START_H } from './ui.js';
 import { has } from './mods.js';
 import { CLEAN_ACCENTS } from './data/defaults.js';
+import { owns, boostOn, equipped } from './coins.js';
 
 // ---------- XP ----------
 export function award(ref, amount, reason = '') {
   if (!(amount > 0)) return 0;
   if (db.find('xp', x => x.ref === ref)) return 0;
+  if (boostOn()) { amount *= 2; reason = (reason ? reason + ' ' : '') + '(2×)'; }
   db.put('xp', { ref, amount, reason, date: today() });
   floatXP(amount);
   setTimeout(checkUnlocks, 50);
@@ -190,6 +192,10 @@ export const UNLOCKS = [
   { id: 'theme-carbon', kind: 'theme', name: 'Carbon', desc: 'Dosáhni levelu 15', test: s => s.level >= 15 },
   { id: 'theme-solar', kind: 'theme', name: 'Solar Flare', desc: 'Dosáhni levelu 25', test: s => s.level >= 25 },
 
+  { id: 'theme-neon', kind: 'theme', name: 'Neon Tokyo', desc: 'Jen v shopu za coiny', test: () => owns('theme:neon') },
+  { id: 'theme-ice', kind: 'theme', name: 'Arctic', desc: 'Jen v shopu za coiny', test: () => owns('theme:ice') },
+  { id: 'theme-royal', kind: 'theme', name: 'Royal', desc: 'Jen v shopu za coiny', test: () => owns('theme:royal') },
+
   { id: 'acc-blue', kind: 'accent', name: 'Modrá', desc: 'Výchozí', test: () => true },
   { id: 'acc-green', kind: 'accent', name: 'Zelená', desc: 'Výchozí', test: () => true },
   { id: 'acc-graphite', kind: 'accent', name: 'Grafit', desc: 'Výchozí', test: () => true },
@@ -249,9 +255,12 @@ export const UNLOCKS = [
   { id: 'b-win5', kind: 'badge', name: 'Šampion', desc: 'Vyhraj 5 týdnů', test: s => s.wins >= 5 },
   { id: 'b-win20', kind: 'badge', name: 'Dynastie', desc: 'Vyhraj 20 týdnů', test: s => s.wins >= 20 },
 ];
+// barvy JARVIS jdou koupit v shopu i dřív, než je odemkne level
+UNLOCKS.filter(u => u.kind === 'theme' && u.test.length > 0).forEach(u => { const t = u.test; const k = 'theme:' + u.id.slice(6); u.test = s => t(s) || owns(k); });
 export function unlocked(s = stats()) { return UNLOCKS.filter(u => u.test(s)).map(u => u.id); }
 export const KIND_LABEL = { theme: 'Barva JARVIS', accent: 'Barva', title: 'Titul', badge: 'Odznak' };
 export function titleOf(p = profile() || {}) {
+  if (p.title === 'custom' && owns('title:custom')) return p.customTitle || '';
   const t = UNLOCKS.find(u => u.id === p.title && u.kind === 'title');
   return t ? t.name : '';
 }
@@ -332,12 +341,14 @@ export function checkUnlocks() {
     const add = s.level - prevL;
     setProfile({ lastLevel: s.level, shields: Math.min(SHIELD_MAX, (p.shields ?? 1) + add) });
     setTimeout(() => toast(`${icon('bolt', 18)} <b>Level ${s.level}</b> · ${esc(s.rank)} · +${add} štít série`, 'gold long'), 200);
+    if (equipped('fx') === 'fx:levelup') setTimeout(() => levelFx(s.level, s.rank), 100);
   }
 }
 
 export const THEMES = {
   'theme-arc': 'arc', 'theme-wayne': 'wayne', 'theme-stark': 'stark', 'theme-steel': 'steel', 'theme-gotham': 'gotham',
   'theme-emerald': 'emerald', 'theme-carbon': 'carbon', 'theme-solar': 'solar',
+  'theme-neon': 'neon', 'theme-ice': 'ice', 'theme-royal': 'royal',
 };
 
 export function applyTheme(p = profile()) {
@@ -362,3 +373,14 @@ export function applyTheme(p = profile()) {
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'light');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme());
+
+// epická animace nového levelu (kosmetika z shopu)
+export function levelFx(level, rank) {
+  const el = document.createElement('div');
+  el.className = 'lvl-fx';
+  el.innerHTML = `<div class="lvl-fx-ring"></div><div class="lvl-fx-txt"><small>LEVEL UP</small><b>${level}</b><span>${esc(rank || '')}</span></div>${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${(i % 5) * 60}ms"></i>`).join('')}`;
+  el.onclick = () => el.remove();
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 2600);
+  setTimeout(() => el.remove(), 3200);
+}

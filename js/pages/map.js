@@ -5,10 +5,12 @@ import { esc, icon, num, clamp, today, sum, money, toast } from '../ui.js';
 import { planFor } from '../data/mealplan.js';
 import { has } from '../mods.js';
 import { cachedFriends } from '../social.js';
+import { cachedChats } from '../chat.js';
 import { weekStats, hrs } from '../week-core.js';
 
 const SECTIONS = [
   { k: 'friends', name: 'Přátelé & soutěž', ic: 'star', c: '#FF9F43', info: () => { const n = cachedFriends().filter(f => f.status === 'accepted').length; return n ? `${n} přátel · žebříček týdne` : 'Přidej kamarády a soutěžte'; } },
+  { k: 'chat', mod: 'friends', name: 'Chat', ic: 'chat', c: '#4FD8FF', info: () => { const c = cachedChats(); const n = c.reduce((a, x) => a + (x.unread || 0), 0); return n ? `${n} nepřečtených` : `${c.length} konverzací`; } },
   { k: 'week', name: 'Týden & hodiny', ic: 'clock', c: '#4FD8FF', info: () => { const w = weekStats(); return `${hrs(sum(w, a => a.done))} z ${hrs(sum(w, a => a.target))} tento týden`; } },
   { k: 'calendar', name: 'Kalendář', ic: 'calendar', c: '#4FD8FF', info: () => `${db.all('events').length} událostí` },
   { k: 'tasks', name: 'Úkoly', ic: 'tasks', c: '#6E8BFF', info: () => `${db.filter('tasks', t => !t.done).length} otevřených` },
@@ -58,7 +60,7 @@ export default {
       </section>` : ''}
 
       <section class="map-grid">
-        ${SECTIONS.filter(x => x.k === 'settings' || has(x.k)).map(x => `<a class="map-tile" href="#/${x.k}" style="--c:${x.c}">
+        ${SECTIONS.filter(x => x.k === 'settings' || has(x.mod || x.k)).map(x => `<a class="map-tile" href="#/${x.k}" style="--c:${x.c}">
           <span class="mt-ic">${icon(x.ic, 22)}</span>
           <b>${esc(x.name)}</b>
           <small>${esc(x.info())}</small>

@@ -149,7 +149,8 @@ function friendSheet(f, after) {
       ${cmp('Série', mine.streak, s.streak || 0)}
       ${cmp('Nejdelší série', mine.best, s.best || 0)}
       ${cmp('Level', mine.level, s.level || 1)}
-      <h4 class="sub">Napsat zprávu</h4>
+      <div class="row-btns"><button class="btn primary" data-chat>${icon('note', 18)} Otevřít chat</button></div>
+      <h4 class="sub">Rychlé popíchnutí</h4>
       <form class="nudge-form" data-form="msg"><input name="msg" maxlength="140" placeholder="Tvoje zpráva…" autocomplete="off" aria-label="Zpráva pro kamaráda"><button class="btn primary sm">Poslat</button></form>
       <div class="chips">${NUDGES.map((n, i) => `<button class="chip" data-n="${i}">${esc(n)}</button>`).join('')}</div>
       <p class="small muted">Přijde mu to jako upozornění (max 1 zpráva za hodinu, do 140 znaků).</p>
@@ -166,6 +167,7 @@ function friendSheet(f, after) {
   };
   sh.body.onclick = async e => {
     const n = e.target.closest('[data-n]');
+    if (e.target.closest('[data-chat]')) { sh.close(); import('./chat.js').then(m => m.chatWith(f.user_id, p => { location.hash = '#/' + p; })); return; }
     try {
       if (n) await send(NUDGES[Number(n.dataset.n)]);
       else if (e.target.closest('[data-rm]')) {

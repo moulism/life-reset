@@ -65,8 +65,14 @@ export function startClock(root) {
     const s = Math.max(0, Math.floor((Date.now() - Date.parse(el.dataset.started)) / 1000));
     el.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}${s < 3600 ? ':' + String(s % 60).padStart(2, '0') : ''}`;
   });
-  upd();
-  tick = setInterval(upd, 1000);
+  const clock = () => root.querySelectorAll('.live-clock').forEach(el => {
+    const d = new Date();
+    el.innerHTML = `${String(d.getHours()).padStart(2, '0')}<i>:</i>${String(d.getMinutes()).padStart(2, '0')}<small>${String(d.getSeconds()).padStart(2, '0')}</small>`;
+    // půlnoc → nový den, překreslit stránku
+    if (el.dataset.day && el.dataset.day !== today()) { el.dataset.day = today(); window.dispatchEvent(new Event('lr:remote')); }
+  });
+  upd(); clock();
+  tick = setInterval(() => { upd(); clock(); }, 1000);
 }
 
 export function blockRow(b, date) {

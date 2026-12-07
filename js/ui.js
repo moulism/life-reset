@@ -9,8 +9,8 @@ export const iso = (d = new Date()) => {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
   return z.toISOString().slice(0, 10);
 };
-// Den začíná ve 4:00 – co odškrtneš po půlnoci před spaním, patří ještě ke včerejšku.
-export const DAY_START_H = 4;
+// Den začíná o půlnoci – stejně jako v kalendáři v telefonu.
+export const DAY_START_H = 0;
 export const today = () => iso(new Date(Date.now() - DAY_START_H * 3600e3));
 // minuty od půlnoci „herního“ dne (po půlnoci pokračuje 24:xx, 25:xx …)
 export const dayMins = () => { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return d.getHours() < DAY_START_H ? m + 1440 : m; };
@@ -88,6 +88,7 @@ const P = {
   moon: '<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
   sunrise: '<path d="M4 18h16M6 14a6 6 0 0 1 12 0"/><path d="M12 3v4M9 6l3-3 3 3"/>',
 };
 export const icon = (name, size = 20, cls = '') =>

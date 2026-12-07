@@ -103,9 +103,13 @@ export default {
 
     root.innerHTML = `
       <section class="hello">
-        <p class="hello-date">${esc(fmtDay(t, true))}${pl.length ? ` · ${esc(placeOn(t) || '')}` : ''}</p>
-        <h2>${greeting()}${name}</h2>
+        <div class="hello-txt">
+          <p class="hello-date">${esc(fmtDay(t, true))}${pl.length ? ` · ${esc(placeOn(t) || '')}` : ''}</p>
+          <h2>${greeting()}${name}</h2>
+        </div>
+        <time class="live-clock" data-day="${t}" aria-label="Aktuální čas"></time>
       </section>
+      <div class="dash">
 
       ${!pushOn() && pushSupported() && !getMeta('pushAskHidden') ? `<div class="panel banner"><span>${icon('bell', 22)}</span><div><b>Zapni upozornění</b><small>Připomínky bloků, večerního zápisu a plateb i při zamčeném telefonu.</small></div><a class="btn sm primary" href="#/settings/notify">Zapnout</a><button class="icon-btn sm" data-act="push-hide" aria-label="Skrýt">${icon('x', 14)}</button></div>` : ''}
 
@@ -184,6 +188,7 @@ export default {
       </section>` : ''}
 
       ${has('diary') && !showJournalFirst ? journal : ''}
+      </div>
     `;
     startClock(root);
 

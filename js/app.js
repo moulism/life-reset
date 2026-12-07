@@ -30,8 +30,10 @@ import onboarding from './pages/onboarding.js';
 import week from './pages/week.js';
 import friends from './pages/friends.js';
 import welcome from './pages/welcome.js';
+import chat from './pages/chat.js';
+import { unreadTotal, startChatPolling } from './chat.js';
 
-const ROUTES = { home, week, friends, calendar, tasks, food, map, diary, hustles, school, archive, gym, finance, books, notes, shop, settings, onboarding, welcome };
+const ROUTES = { chat, home, week, friends, calendar, tasks, food, map, diary, hustles, school, archive, gym, finance, books, notes, shop, settings, onboarding, welcome };
 // spodní lišta: Dnes, Týden, 2 nejdůležitější zapnuté moduly, Menu
 const TAB_CANDIDATES = [['friends', 'Přátelé', 'star'], ['finance', 'Peníze', 'wallet'], ['tasks', 'Úkoly', 'tasks'], ['calendar', 'Kalendář', 'calendar'], ['notes', 'Poznámky', 'note'], ['gym', 'Trénink', 'gym'], ['food', 'Jídlo', 'food'], ['shop', 'Nákupy', 'cart']];
 function tabs() {
@@ -63,8 +65,9 @@ function render(keepScroll = false) {
   let { name, args } = parseHash();
   // pozvánka od kamaráda – schová se, dokud se člověk nepřihlásí a neprojde průvodcem
   if (name === 'friends' && args[0] === 'add' && args[1] && (!currentUid() || !p || !p.v2)) { try { localStorage.setItem('lr:invite', args[1]); } catch (e) { /* */ } }
+  if (name === 'chat' && args[0] === 'join' && args[1] && (!currentUid() || !p || !p.v2)) { try { localStorage.setItem('lr:invite', 'chat:' + args[1]); } catch (e) { /* */ } }
   const inv = (() => { try { return localStorage.getItem('lr:invite'); } catch (e) { return null; } })();
-  if (inv && currentUid() && p && p.v2 && name === 'home') { localStorage.removeItem('lr:invite'); location.replace('#/friends/add/' + inv); return; }
+  if (inv && currentUid() && p && p.v2 && name === 'home') { localStorage.removeItem('lr:invite'); location.replace(inv.startsWith('chat:') ? '#/chat/join/' + inv.slice(5) : '#/friends/add/' + inv); return; }
   if (!currentUid()) { if (name !== 'welcome') { location.replace('#/welcome'); return; } }
   else if (!p || !p.v2) { if (name !== 'onboarding') { location.replace('#/onboarding'); return; } }
   else if (NO_CHROME.includes(name)) { location.replace('#/home'); return; }
@@ -107,8 +110,19 @@ function renderTop(mod, name, args) {
     ${back ? `<a class="icon-btn back" href="${back}" aria-label="Zpět">${icon('left')}</a>` : `<a class="logo" href="#/home" aria-label="Domů"><span>LR</span></a>`}
     <h1 class="top-title">${esc(name === 'home' ? 'Life Reset' : title)}</h1>
     ${has('game') ? `<a class="lvl-chip" href="#/map" title="Level ${s.level} · ${esc(s.rank)}"><b>${s.level}</b><span>${s.streak}${icon('flame', 13)}</span></a>` : ''}
+    ${has('friends') ? chatBtn() : ''}
     ${syncDot()}`;
 }
+
+function chatBtn() {
+  const n = unreadTotal();
+  return `<a href="#/chat" class="icon-btn chat-btn" aria-label="Chat${n ? ` – ${n} nepřečtených` : ''}">${icon('chat', 20)}${n ? `<b class="badge">${n > 99 ? '99+' : n}</b>` : ''}</a>`;
+}
+
+// boční menu na počítači – všechny zapnuté sekce
+const NAV = [['home', 'Dnes', 'home'], ['week', 'Týden', 'clock'], ['chat', 'Chat', 'chat', 'friends'], ['friends', 'Přátelé', 'star'], ['calendar', 'Kalendář', 'calendar'], ['tasks', 'Úkoly', 'tasks'],
+  ['finance', 'Finance', 'wallet'], ['gym', 'Trénink', 'gym'], ['food', 'Jídlo', 'food'], ['notes', 'Poznámky', 'note'], ['school', 'Škola', 'school'], ['hustles', 'Projekty', 'briefcase'],
+  ['diary', 'Deník', 'diary'], ['shop', 'Nákupy', 'cart'], ['books', 'Knihy', 'book'], ['archive', 'Archiv', 'folder']];
 
 function renderTabs(name) {
   const tabsEl = $('#tabs');
@@ -116,7 +130,17 @@ function renderTabs(name) {
   tabsEl.hidden = false;
   const T = tabs();
   const active = T.some(t => t[0] === name) ? name : 'map';
-  tabsEl.innerHTML = T.map(([k, l, ic]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${l}</span></a>`).join('');
+  const n = unreadTotal();
+  const side = NAV.filter(([k, , , m]) => k === 'home' || has(m || k));
+  tabsEl.innerHTML = `<div class="tabs-m">${T.map(([k, l, ic]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${l}</span></a>`).join('')}</div>
+    <div class="tabs-d">
+      <a class="side-logo" href="#/home"><span>LR</span><b>Life Reset</b></a>
+      ${side.map(([k, l, ic]) => `<a href="#/${k}" class="${k === name ? 'on' : ''}">${icon(ic, 19)}<span>${l}</span>${k === 'chat' && n ? `<b class="badge">${n > 99 ? '99+' : n}</b>` : ''}</a>`).join('')}
+      <div class="side-foot">
+        <a href="#/map" class="${name === 'map' ? 'on' : ''}">${icon('grid', 19)}<span>Level & menu</span></a>
+        <a href="#/settings" class="${name === 'settings' ? 'on' : ''}">${icon('settings', 19)}<span>Nastavení</span></a>
+      </div>
+    </div>`;
 }
 
 // ---------- boot ----------
@@ -134,7 +158,7 @@ function boot() {
     render();
     setTimeout(() => bootEl.remove(), 600);
     setTimeout(() => { if (profile()) checkUnlocks(); }, 900);
-    setTimeout(() => { try { if (profile() && has('finance')) postDueRecurring(); } catch (e) { console.warn(e); } syncPushQueue(true); if (profile() && has('game')) earlyBird(); if (profile() && has('friends')) syncSocial().then(() => loadFriends()).catch(() => {}); }, 3000);
+    setTimeout(() => { try { if (profile() && has('finance')) postDueRecurring(); } catch (e) { console.warn(e); } syncPushQueue(true); if (profile() && has('game')) earlyBird(); if (profile() && has('friends')) { syncSocial().then(() => loadFriends()).catch(() => {}); startChatPolling(); } }, 3000);
   };
   bootEl.addEventListener('click', finish);
   const quick = reduce || !p || p.style === 'clean';
@@ -157,6 +181,7 @@ window.addEventListener('lr:remote', () => {
   scheduleReminders();
 });
 window.addEventListener('lr:events', scheduleReminders);
+window.addEventListener('lr:chats', () => { if (!sheetOpen() && ROUTES[current.name] && !NO_CHROME.includes(current.name)) { renderTop(ROUTES[current.name], current.name, current.args); renderTabs(current.name); } });
 window.addEventListener('lr:quota', () => import('./ui.js').then(u => u.toast('Úložiště v zařízení je plné – zapni synchronizaci a velké soubory nahrávej do cloudu.', 'warn long')));
 
 boot();

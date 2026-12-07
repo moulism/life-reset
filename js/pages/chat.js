@@ -54,7 +54,7 @@ function list(root, refresh, go) {
           ${avatar(c.name, c.color, c.kind === 'group')}
           <div class="row-main"><p class="row-title">${esc(c.name)}${c.kind === 'group' ? ` <small class="muted">· ${c.members}</small>` : ''}${c.muted ? ` ${icon('bell', 12, 'dim')}` : ''}</p>
             <p class="row-meta no-tr"><span>${c.last_body ? esc((c.last_mine ? 'Ty: ' : c.kind === 'group' && c.last_from ? c.last_from + ': ' : '') + c.last_body).slice(0, 80) : 'Zatím bez zpráv'}</span></p></div>
-          <div class="chat-side"><small>${esc(when(c.last_at))}</small>${c.unread && !c.muted ? `<b class="badge">${c.unread > 99 ? '99+' : c.unread}</b>` : ''}</div>
+          <div class="chat-side"><small>${esc(when(c.last_at))}</small>${c.unread && !c.muted ? `<b class="nbadge">${c.unread > 99 ? '99+' : c.unread}</b>` : ''}</div>
         </a>`).join('') : '<div class="empty"><p>Zatím žádné chaty. Napiš kamarádovi nebo založ skupinu – do skupiny můžeš pozvat i lidi, které nemáš v přátelích, přes kód nebo odkaz.</p></div>'}
       </section>
       <p class="small muted center">Zprávy se po 30 dnech samy mažou.</p>`;

@@ -116,7 +116,7 @@ function renderTop(mod, name, args) {
 
 function chatBtn() {
   const n = unreadTotal();
-  return `<a href="#/chat" class="icon-btn chat-btn" aria-label="Chat${n ? ` – ${n} nepřečtených` : ''}">${icon('chat', 20)}${n ? `<b class="badge">${n > 99 ? '99+' : n}</b>` : ''}</a>`;
+  return `<a href="#/chat" class="icon-btn chat-btn" aria-label="Chat${n ? ` – ${n} nepřečtených` : ''}">${icon('chat', 20)}${n ? `<b class="nbadge">${n > 99 ? '99+' : n}</b>` : ''}</a>`;
 }
 
 // boční menu na počítači – všechny zapnuté sekce
@@ -135,7 +135,7 @@ function renderTabs(name) {
   tabsEl.innerHTML = `<div class="tabs-m">${T.map(([k, l, ic]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${l}</span></a>`).join('')}</div>
     <div class="tabs-d">
       <a class="side-logo" href="#/home"><span>LR</span><b>Life Reset</b></a>
-      ${side.map(([k, l, ic]) => `<a href="#/${k}" class="${k === name ? 'on' : ''}">${icon(ic, 19)}<span>${l}</span>${k === 'chat' && n ? `<b class="badge">${n > 99 ? '99+' : n}</b>` : ''}</a>`).join('')}
+      ${side.map(([k, l, ic]) => `<a href="#/${k}" class="${k === name ? 'on' : ''}">${icon(ic, 19)}<span>${l}</span>${k === 'chat' && n ? `<b class="nbadge">${n > 99 ? '99+' : n}</b>` : ''}</a>`).join('')}
       <div class="side-foot">
         <a href="#/map" class="${name === 'map' ? 'on' : ''}">${icon('grid', 19)}<span>Level & menu</span></a>
         <a href="#/settings" class="${name === 'settings' ? 'on' : ''}">${icon('settings', 19)}<span>Nastavení</span></a>

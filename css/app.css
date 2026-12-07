@@ -933,9 +933,9 @@ body.has-sheet #view { overflow: hidden; }
 @media (max-width: 380px) { .live-clock { font-size: 30px; } .live-clock small { display: none; } }
 
 /* ---------- chat ---------- */
-.badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font: 700 11px/1 var(--f-body, system-ui); }
+.nbadge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font: 700 11px/1 var(--f-body, system-ui); }
 .chat-btn { position: relative; }
-.chat-btn .badge { position: absolute; top: 3px; right: 1px; }
+.chat-btn .nbadge { position: absolute; top: 3px; right: 1px; }
 .chat-actions { justify-content: flex-start; margin-top: 4px; }
 .chat-actions .btn { flex: 0 1 auto; }
 .chat-row { text-decoration: none; color: inherit; }
@@ -986,7 +986,7 @@ body[data-page="chat"] #view > .chat-msgs { flex: 1 0 auto; }
   #tabs .tabs-d a:hover { background: rgba(var(--acc-rgb), .08); color: var(--tx); }
   #tabs .tabs-d a.on { background: rgba(var(--acc-rgb), .14); }
   #tabs .tabs-d a.on::before { top: 10px; bottom: 10px; left: 0; right: auto; width: 3px; height: auto; }
-  #tabs .tabs-d a .badge { margin-left: auto; }
+  #tabs .tabs-d a .nbadge { margin-left: auto; }
   #tabs .side-logo { height: 52px !important; margin-bottom: 10px; color: var(--tx) !important; background: none !important; }
   #tabs .side-logo span { display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--acc); border-radius: 50%; font: 700 13px var(--f-head); color: var(--acc); }
   #tabs .side-logo b { font: 600 18px var(--f-head); letter-spacing: .1em; text-transform: uppercase; }

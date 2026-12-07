@@ -1163,3 +1163,10 @@ body[data-page="chat"] #view > .chat-msgs { flex: 1 0 auto; }
 .reflex b { font: 700 32px var(--f-head); letter-spacing: .04em; }
 .reflex.wait { background: #8E2B36; } .reflex.go { background: #1F9D5C; } .reflex.early { background: #B0632A; } .reflex.done { background: #2B5C8E; }
 @media (max-width: 420px) { #top .lvl-chip span { display: none; } #top .lvl-chip { padding-right: 4px; } #top { gap: 6px; } }
+
+/* ---------- co je nového ---------- */
+.news { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 16px; }
+.news-item { display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--c); }
+.news-ic { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.news-item p { margin: 3px 0 4px; color: var(--mut); font-size: 13.5px; line-height: 1.4; }
+.news-item .link { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--c); }

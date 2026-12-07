@@ -9,6 +9,7 @@ import { mods } from '../mods.js';
 import { lang, setLang, LANGS } from '../i18n.js';
 import { notifPrefs, pushOn, pushSupported, isStandalone, upcomingReminders, enablePush, disablePush, syncPushQueue } from '../reminders.js';
 import { applyTheme, UNLOCKS, unlocked } from '../game.js';
+import { showNews } from '../news.js';
 
 const SUB = { profile: 'Profil & cíle', look: 'Vzhled', modules: 'Moduly', routines: 'Návyky', cats: 'Kategorie kalendáře', fincats: 'Kategorie financí', sync: 'Účet & synchronizace', notify: 'Upozornění', data: 'Záloha & data' };
 const SLOTS = [['morning', 'Ráno'], ['day', 'Přes den'], ['evening', 'Večer']];
@@ -40,7 +41,9 @@ export default {
     ];
     root.innerHTML = `
       <section class="panel">${items.map(([k, ic, sub]) => `<a class="row" href="#/settings/${k}"><span class="ico">${icon(ic, 18)}</span><div class="row-main"><p class="row-title">${SUB[k]}</p><p class="row-meta"><span>${esc(sub)}</span></p></div>${icon('right', 18)}</a>`).join('')}</section>
+      <section class="panel"><button class="row" data-news style="width:100%;text-align:left"><span class="ico">${icon('star', 18)}</span><div class="row-main"><p class="row-title">Co je nového</p><p class="row-meta"><span>Novinky v poslední aktualizaci</span></p></div></button></section>
       <p class="tiny-actions muted">Life Reset · ${db.count()} záznamů · <span class="sync-txt">${esc(sync.status)}</span></p>`;
+    root.querySelector('[data-news]').onclick = () => showNews(true);
   }
 };
 

@@ -36,6 +36,7 @@ import store from './pages/store.js';
 import { autoClaims, coinChip } from './coins.js';
 import { league, lastSeason } from './xpx.js';
 import { unlocked } from './game.js';
+import { showNews } from './news.js';
 import { lastWeekResult, cachedFriends } from './social.js';
 import { today, addDays, mondayOf } from './ui.js';
 import { unreadTotal, startChatPolling } from './chat.js';
@@ -177,6 +178,7 @@ function boot() {
     render();
     setTimeout(() => bootEl.remove(), 600);
     setTimeout(() => { if (profile()) checkUnlocks(); }, 900);
+    setTimeout(() => { try { showNews(); } catch (e) { console.warn(e); } }, 4500);
     setTimeout(() => { try { if (profile() && has('finance')) postDueRecurring(); } catch (e) { console.warn(e); } syncPushQueue(true); if (profile() && has('game')) earlyBird(); if (profile() && has('friends')) { syncSocial().then(() => loadFriends()).catch(() => {}).then(coinTick); startChatPolling(); } else coinTick(); }, 3000);
   };
   bootEl.addEventListener('click', finish);
